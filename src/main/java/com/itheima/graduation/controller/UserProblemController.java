@@ -2,7 +2,9 @@ package com.itheima.graduation.controller;
 
 import com.itheima.graduation.entity.Notice;
 import com.itheima.graduation.entity.Problem;
+import com.itheima.graduation.entity.ProblemRecord;
 import com.itheima.graduation.mapper.ProblemMapper;
+import com.itheima.graduation.mapper.ProblemRecordMapper;
 import com.itheima.graduation.service.NoticeService;
 import com.itheima.graduation.service.ProblemRecordService;
 import com.itheima.graduation.service.TrainingService;
@@ -39,6 +41,9 @@ public class UserProblemController {
 
     @Autowired
     private ProblemRecordService problemRecordService;
+
+    @Autowired
+    private ProblemRecordMapper problemRecordMapper;
 
     @PostMapping("/favorite/add")
     public Result<Void> addFavorite(@RequestBody Map<String, Object> params) {
@@ -141,6 +146,17 @@ public class UserProblemController {
         ProblemVO vo = new ProblemVO();
         org.springframework.beans.BeanUtils.copyProperties(problem, vo);
         return Result.success(vo);
+    }
+    
+    @GetMapping("/problem/answer")
+    public Result<Map<String, Object>> getUserAnswer(@RequestParam Long userId, @RequestParam Long problemId) {
+        ProblemRecord record = problemRecordMapper.selectByUserIdAndProblemId(userId, problemId);
+        Map<String, Object> result = new HashMap<>();
+        if (record != null) {
+            result.put("answer", record.getAnsewr());
+            result.put("status", record.getStatus());
+        }
+        return Result.success(result);
     }
 
     @PostMapping("/answer/submit")
