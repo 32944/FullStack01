@@ -1,6 +1,7 @@
 package com.itheima.graduation.mapper;
 
 import com.itheima.graduation.entity.ProblemRecord;
+import com.itheima.graduation.vo.UserWrongVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -19,4 +20,6 @@ public interface ProblemRecordMapper {
     List<ProblemRecord> selectByUserId(@Param("userId") Long userId);
     
     List<ProblemRecord> selectByUserIdOrderByTime(@Param("userId") Long userId);
+
+    List<UserWrongVO> selectUserWrongDetails(@Param("userId") Long userId);
 }

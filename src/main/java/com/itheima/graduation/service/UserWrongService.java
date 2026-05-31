@@ -2,6 +2,7 @@ package com.itheima.graduation.service;
 
 import com.itheima.graduation.entity.UserWrong;
 import com.itheima.graduation.vo.ProblemVO;
+import com.itheima.graduation.vo.UserWrongVO;
 
 import java.util.List;
 
@@ -20,4 +21,6 @@ public interface UserWrongService {
     int getWrongsCount(Long userId);
 
     int getActiveWrongsCount(Long userId);
+
+    List<UserWrongVO> getUserWrongDetails(Long userId);
 }

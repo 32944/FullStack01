@@ -4,6 +4,7 @@ import com.itheima.graduation.dto.UserDTO;
 import com.itheima.graduation.entity.PageResult;
 import com.itheima.graduation.service.SysUserService;
 import com.itheima.graduation.utils.Result;
+import com.itheima.graduation.vo.UserDetailVO;
 import com.itheima.graduation.vo.UserVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +37,11 @@ public class UserController {
     @GetMapping("/get/{id}")
     public Result<UserVO> getById(@PathVariable Long id) {
         return Result.success(sysUserService.getById(id));
+    }
+
+    @GetMapping("/detail/{id}")
+    public Result<UserDetailVO> getDetail(@PathVariable Long id) {
+        return Result.success(sysUserService.getUserDetail(id));
     }
 
     @PostMapping("/page")

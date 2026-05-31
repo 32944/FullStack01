@@ -4,6 +4,7 @@ import com.itheima.graduation.entity.UserFavorite;
 import com.itheima.graduation.vo.ProblemVO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface UserFavoriteService {
 
@@ -20,4 +21,6 @@ public interface UserFavoriteService {
     int getFavoritesCount(Long userId);
 
     int getActiveFavoritesCount(Long userId);
+    
+    List<Map<String, Object>> getTopFavorites(int limit);
 }

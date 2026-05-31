@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class UserFavoriteServiceImpl implements UserFavoriteService {
@@ -73,7 +74,7 @@ public class UserFavoriteServiceImpl implements UserFavoriteService {
 
         for (Long problemId : problemIds) {
             Problem problem = problemMapper.selectById(problemId);
-            if (problem != null) {
+            if (problem != null && problem.getStatus() == 1) {
                 ProblemVO vo = new ProblemVO();
                 BeanUtils.copyProperties(problem, vo);
                 voList.add(vo);
@@ -118,5 +119,10 @@ public class UserFavoriteServiceImpl implements UserFavoriteService {
             return 0;
         }
         return userFavoriteMapper.countActiveByUser(userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> getTopFavorites(int limit) {
+        return userFavoriteMapper.selectTopFavorites(limit);
     }
 }

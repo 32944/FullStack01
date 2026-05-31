@@ -3,11 +3,14 @@ package com.itheima.graduation.service.impl;
 import com.itheima.graduation.entity.UserClock;
 import com.itheima.graduation.mapper.UserClockMapper;
 import com.itheima.graduation.service.UserClockService;
+import com.itheima.graduation.vo.UserClockVO;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -99,6 +102,56 @@ public class UserClockServiceImpl implements UserClockService {
                 item.put("clockDate", String.format("%d-%02d-%02d", date.getYear(), date.getMonthValue(), date.getDayOfMonth()));
                 result.add(item);
             }
+        }
+        
+        return result;
+    }
+
+    @Override
+    public List<UserClockVO> getUserClockDetails(Long userId) {
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        List<UserClock> userClocks = userClockMapper.selectRecentByUserId(userId);
+        List<UserClockVO> voList = new ArrayList<>();
+
+        if (userClocks != null) {
+            for (UserClock userClock : userClocks) {
+                UserClockVO vo = new UserClockVO();
+                BeanUtils.copyProperties(userClock, vo);
+                voList.add(vo);
+            }
+        }
+
+        return voList;
+    }
+    
+    @Override
+    public List<Map<String, Object>> getDailyClockStats(int days) {
+        LocalDate endDate = LocalDate.now();
+        LocalDate startDate = endDate.minusDays(days - 1);
+        
+        Date start = Date.from(startDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date end = Date.from(endDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        
+        List<Map<String, Object>> rawStats = userClockMapper.selectDailyClockStats(start, end);
+        
+        Map<String, Integer> statsMap = new HashMap<>();
+        for (Map<String, Object> stat : rawStats) {
+            String date = stat.get("date").toString();
+            int count = ((Number) stat.get("count")).intValue();
+            statsMap.put(date, count);
+        }
+        
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (int i = 0; i < days; i++) {
+            LocalDate date = startDate.plusDays(i);
+            String dateStr = date.toString();
+            Map<String, Object> item = new HashMap<>();
+            item.put("date", dateStr);
+            item.put("count", statsMap.getOrDefault(dateStr, 0));
+            result.add(item);
         }
         
         return result;

@@ -4,9 +4,11 @@ import com.itheima.graduation.entity.Problem;
 import com.itheima.graduation.entity.UserWrong;
 import com.itheima.graduation.exception.BusinessException;
 import com.itheima.graduation.mapper.ProblemMapper;
+import com.itheima.graduation.mapper.ProblemRecordMapper;
 import com.itheima.graduation.mapper.UserWrongMapper;
 import com.itheima.graduation.service.UserWrongService;
 import com.itheima.graduation.vo.ProblemVO;
+import com.itheima.graduation.vo.UserWrongVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,9 @@ public class UserWrongServiceImpl implements UserWrongService {
 
     @Autowired
     private ProblemMapper problemMapper;
+
+    @Autowired
+    private ProblemRecordMapper problemRecordMapper;
 
     @Override
     public void add(Long userId, Long problemId) {
@@ -70,7 +75,7 @@ public class UserWrongServiceImpl implements UserWrongService {
             return new ArrayList<>();
         }
 
-        List<Long> problemIds = userWrongMapper.selectProblemIdsByUser(userId);
+        List<Long> problemIds = problemRecordMapper.selectProblemIdsByUserAndStatus(userId, 0);
         List<ProblemVO> voList = new ArrayList<>();
 
         for (Long problemId : problemIds) {
@@ -90,7 +95,8 @@ public class UserWrongServiceImpl implements UserWrongService {
         if (userId == null) {
             return 0;
         }
-        return userWrongMapper.countByUser(userId);
+        List<Long> problemIds = problemRecordMapper.selectProblemIdsByUserAndStatus(userId, 0);
+        return problemIds.size();
     }
 
     @Override
@@ -99,7 +105,7 @@ public class UserWrongServiceImpl implements UserWrongService {
             return new ArrayList<>();
         }
 
-        List<Long> problemIds = userWrongMapper.selectActiveProblemIdsByUser(userId);
+        List<Long> problemIds = problemRecordMapper.selectProblemIdsByUserAndStatus(userId, 0);
         List<ProblemVO> voList = new ArrayList<>();
 
         for (Long problemId : problemIds) {
@@ -119,6 +125,16 @@ public class UserWrongServiceImpl implements UserWrongService {
         if (userId == null) {
             return 0;
         }
-        return userWrongMapper.countActiveByUser(userId);
+        List<Long> problemIds = problemRecordMapper.selectProblemIdsByUserAndStatus(userId, 0);
+        return problemIds.size();
+    }
+
+    @Override
+    public List<UserWrongVO> getUserWrongDetails(Long userId) {
+        if (userId == null) {
+            return new ArrayList<>();
+        }
+
+        return problemRecordMapper.selectUserWrongDetails(userId);
     }
 }

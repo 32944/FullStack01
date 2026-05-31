@@ -2,6 +2,7 @@ package com.itheima.graduation.controller;
 
 import com.itheima.graduation.service.SysUserService;
 import com.itheima.graduation.service.UserClockService;
+import com.itheima.graduation.service.UserFavoriteService;
 import com.itheima.graduation.utils.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,9 @@ public class UserInfoController {
     
     @Autowired
     private UserClockService userClockService;
+    
+    @Autowired
+    private UserFavoriteService userFavoriteService;
 
     @PostMapping("/updateTargetJob")
     public Result<Void> updateTargetJob(@RequestBody Map<String, Object> params) {
@@ -49,5 +53,17 @@ public class UserInfoController {
     public Result<List<Map<String, Object>>> getClockHistory(@RequestParam Long userId) {
         List<Map<String, Object>> history = userClockService.getClockHistory(userId);
         return Result.success(history);
+    }
+    
+    @GetMapping("/clock/daily-stats")
+    public Result<List<Map<String, Object>>> getDailyClockStats(@RequestParam(defaultValue = "7") int days) {
+        List<Map<String, Object>> stats = userClockService.getDailyClockStats(days);
+        return Result.success(stats);
+    }
+    
+    @GetMapping("/favorite/top")
+    public Result<List<Map<String, Object>>> getTopFavorites(@RequestParam(defaultValue = "10") int limit) {
+        List<Map<String, Object>> topList = userFavoriteService.getTopFavorites(limit);
+        return Result.success(topList);
     }
 }

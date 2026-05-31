@@ -2,6 +2,7 @@ package com.itheima.graduation.mapper;
 
 import com.itheima.graduation.entity.ProblemCategory;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -12,5 +13,5 @@ public interface ProblemCategoryMapper {
 
     ProblemCategory selectById(Long id);
 
-    ProblemCategory selectByName(String name);
+    ProblemCategory selectByName(@Param("name") String name);
 }

@@ -30,4 +30,12 @@
         LIMIT 30
     </select>
 
+    <select id="selectDailyClockStats" resultType="map">
+        SELECT DATE(clock_date) as date, COUNT(DISTINCT user_id) as count 
+        FROM user_clock 
+        WHERE clock_date &gt;= #{startDate} AND clock_date &lt;= #{endDate}
+        GROUP BY DATE(clock_date)
+        ORDER BY date ASC
+    </select>
+
 </mapper>

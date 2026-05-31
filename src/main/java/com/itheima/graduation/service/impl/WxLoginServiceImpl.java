@@ -3,7 +3,9 @@ package com.itheima.graduation.service.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itheima.graduation.config.WxConfig;
+import com.itheima.graduation.constant.UserConstant;
 import com.itheima.graduation.entity.SysUser;
+import com.itheima.graduation.exception.BusinessException;
 import com.itheima.graduation.mapper.SysUserMapper;
 import com.itheima.graduation.service.WxLoginService;
 import com.itheima.graduation.utils.JwtUtils;
@@ -40,6 +42,10 @@ public class WxLoginServiceImpl implements WxLoginService {
         vo.setOpenid(openid);
         
         if (existUser != null) {
+            if (UserConstant.STATUS_DISABLED.equals(existUser.getStatus())) {
+                throw new BusinessException("账号已被禁用，请联系管理员");
+            }
+            
             if (StringUtils.hasText(nickname)) {
                 existUser.setNickname(nickname);
             }
@@ -60,8 +66,8 @@ public class WxLoginServiceImpl implements WxLoginService {
             SysUser newUser = new SysUser();
             newUser.setOpenid(openid);
             newUser.setNickname(StringUtils.hasText(nickname) ? nickname : "微信用户");
-            newUser.setAvatar(StringUtils.hasText(avatar) ? avatar : "");
-            newUser.setStatus(1);
+            newUser.setAvatar(StringUtils.hasText(avatar) ? avatar : "https://api.dicebear.com/7.x/avataaars/svg?seed=" + openid);
+            newUser.setStatus(UserConstant.STATUS_NORMAL);
             newUser.setCurrentLevel(1);
             newUser.setCreateTime(LocalDateTime.now());
             newUser.setUpdateTime(LocalDateTime.now());

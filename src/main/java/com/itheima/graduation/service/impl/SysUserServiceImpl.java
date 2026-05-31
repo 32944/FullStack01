@@ -7,6 +7,10 @@ import com.itheima.graduation.entity.SysUser;
 import com.itheima.graduation.exception.BusinessException;
 import com.itheima.graduation.mapper.SysUserMapper;
 import com.itheima.graduation.service.SysUserService;
+import com.itheima.graduation.service.UserClockService;
+import com.itheima.graduation.service.UserFavoriteService;
+import com.itheima.graduation.service.UserWrongService;
+import com.itheima.graduation.vo.UserDetailVO;
 import com.itheima.graduation.vo.UserVO;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -28,6 +32,15 @@ public class SysUserServiceImpl implements SysUserService {
 
     @Autowired
     private RedissonClient redissonClient;
+
+    @Autowired
+    private UserFavoriteService userFavoriteService;
+
+    @Autowired
+    private UserWrongService userWrongService;
+
+    @Autowired
+    private UserClockService userClockService;
 
     @Override
     @CacheEvict(value = "user", allEntries = true)
@@ -218,6 +231,22 @@ public class SysUserServiceImpl implements SysUserService {
                 lock.unlock();
             }
         }
+    }
+
+    @Override
+    public UserDetailVO getUserDetail(Long id) {
+        SysUser sysUser = sysUserMapper.selectById(id);
+        if (sysUser == null) {
+            throw new BusinessException("用户不存在");
+        }
+
+        UserDetailVO detailVO = new UserDetailVO();
+        detailVO.setUser(convertToVO(sysUser));
+        detailVO.setFavorites(userFavoriteService.getUserFavorites(id));
+        detailVO.setWrongs(userWrongService.getUserWrongDetails(id));
+        detailVO.setClocks(userClockService.getUserClockDetails(id));
+
+        return detailVO;
     }
 
     private UserVO convertToVO(SysUser sysUser) {

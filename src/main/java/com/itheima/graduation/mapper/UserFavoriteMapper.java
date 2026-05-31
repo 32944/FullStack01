@@ -5,6 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface UserFavoriteMapper {
@@ -24,4 +25,6 @@ public interface UserFavoriteMapper {
     int countByUser(@Param("userId") Long userId);
 
     int countActiveByUser(@Param("userId") Long userId);
+    
+    List<Map<String, Object>> selectTopFavorites(@Param("limit") Integer limit);
 }

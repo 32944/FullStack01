@@ -11,6 +11,15 @@
         <result column="create_time" property="createTime"/>
     </resultMap>
 
+    <resultMap id="UserWrongVOMap" type="com.itheima.graduation.vo.UserWrongVO">
+        <result column="problem_id" property="problemId"/>
+        <result column="problem_title" property="problemTitle"/>
+        <result column="problem_status" property="problemStatus"/>
+        <result column="wrong_count" property="wrongCount"/>
+        <result column="last_wrong_time" property="lastWrongTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
     <insert id="insert" parameterType="com.itheima.graduation.entity.ProblemRecord" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO problem_record (user_id, problem_id, ansewr, status, create_time)
         VALUES (#{userId}, #{problemId}, #{ansewr}, #{status}, NOW())
@@ -46,6 +55,21 @@
         FROM problem_record
         WHERE user_id = #{userId}
         ORDER BY create_time DESC
+    </select>
+
+    <select id="selectUserWrongDetails" resultMap="UserWrongVOMap">
+        SELECT 
+            pr.problem_id,
+            p.title AS problem_title,
+            p.status AS problem_status,
+            COUNT(*) AS wrong_count,
+            MAX(pr.create_time) AS last_wrong_time,
+            MIN(pr.create_time) AS create_time
+        FROM problem_record pr
+        LEFT JOIN problem p ON pr.problem_id = p.id
+        WHERE pr.user_id = #{userId} AND pr.status = 0 AND (p.status = 1 OR p.status IS NULL)
+        GROUP BY pr.problem_id, p.title, p.status
+        ORDER BY last_wrong_time DESC
     </select>
 
 </mapper>
